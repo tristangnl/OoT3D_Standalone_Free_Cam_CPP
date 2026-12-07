@@ -16,10 +16,6 @@ static s16 pitch = 0, yaw = 0;
 static f32 dist = 0;
 static u8 spdOpt = 3, speed = 6, controls = 0, alertSpd = 0, alertCtr = 0;
 static u8 speeds[] = { 2, 3, 4, 6, 8, 12, 16 };
-#ifdef RSTICK
-static u8 alertCpp = 0;
-static bool cppActivateFlag = true;
-#endif
 
 void displayHUD(void) {
     if (alertCtr) {
@@ -66,12 +62,6 @@ void displayHUD(void) {
                 break;
         }
     }
-    #ifdef RSTICK
-    if (alertCpp){
-        alertCpp--;
-        Draw_DrawFormattedStringTop(10, alertSpd ? (alertCtr ? 30 : 20) : (alertCtr ? 20 : 10), COLOR_WHITE, cppActivateFlag ? "CPP Enabled" : "CPP Disabled");
-    }
-    #endif
 }
 
 void Camera_ApplyControlAction(ControlAction action) {
@@ -96,15 +86,6 @@ void Camera_ApplyControlAction(ControlAction action) {
             controls++;
             alertCtr = 30;
             break;
-        #ifdef RSTICK
-        case CONTROL_ACTION_CPP_DISABLE:
-            // Allows Old 3DS users to disable the CPP, as it may cause interference when unplugged.
-            if(cppActivateFlag) cppExit();
-            else cppInit();
-            cppActivateFlag= !cppActivateFlag;
-            alertCpp = 60;
-            break;
-        #endif
         default:
             return;
     }
@@ -264,12 +245,10 @@ u8 Camera_FreeCamEnabled(Camera* camera) {
         yaw   = camera->camDir.y;
     }
 
-    #ifdef RSTICK
     // Deadzone of 30 units
-    if (rInputCtx.cStick.dx * rInputCtx.cStick.dx + rInputCtx.cStick.dy * rInputCtx.cStick.dy > 900) {
+    if (rInputCtx.exPad.dx * rInputCtx.exPad.dx + rInputCtx.exPad.dy * rInputCtx.exPad.dy > 900) {
         freeCamEnabled = 1;
     }
-    #endif
 
     #ifdef DPAD
     if (!(rInputCtx.cur.r && rInputCtx.cur.l)) {
@@ -369,13 +348,11 @@ void Camera_FreeCamUpdate(Vec3s* out, Camera* camera) {
         touchVelX *= 0.90f;
         touchVelY *= 0.85f;
         #endif
-        #ifdef RSTICK
-        if (rInputCtx.cStick.dx * rInputCtx.cStick.dx + rInputCtx.cStick.dy * rInputCtx.cStick.dy > 900) {
+        if (rInputCtx.exPad.dx * rInputCtx.exPad.dx + rInputCtx.exPad.dy * rInputCtx.exPad.dy > 900) {
             // Invert X input in mirror world
-            yaw -= rInputCtx.cStick.dx * speed * (((controls & 1) ^ gSaveContext.masterQuestFlag) ? -1 : 1);
-            pitch = Clamp(pitch + rInputCtx.cStick.dy * speed * ((controls & 2) ? -1 : 1));
+            yaw -= rInputCtx.exPad.dx * speed * (((controls & 1) ^ gSaveContext.masterQuestFlag) ? -1 : 1);
+            pitch = Clamp(pitch + rInputCtx.exPad.dy * speed * ((controls & 2) ? -1 : 1));
         }
-        #endif
 
         // Set intended camera position
         dist = lerpf(dist, ((gSaveContext.linkAge) ? 150 : 200) - 50 * sins(pitch), 0.5);

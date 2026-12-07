@@ -11,11 +11,11 @@ typedef struct {
     int16_t touchY;
     uint32_t touchPressed;
     uint32_t touchHeld;
-    circlePosition cStick;
+    circlePosition exPad;
 } InputContext;
 
 void Input_Update(void);
-u32 Input_WaitWithTimeout(u32 msec, u32 closingButton);
+u32 Input_WaitWithTimeout(u32 msec);
 u32 Input_Wait(void);
 
 extern InputContext rInputCtx;

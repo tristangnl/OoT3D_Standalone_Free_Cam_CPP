@@ -18,14 +18,6 @@ ControlAction Controls_Resolve(uint32_t held, uint32_t pressed) {
         if (pressed & BUTTON_RIGHT) {
             return CONTROL_ACTION_CAMERA_INVERT_NEXT;
         }
-        #ifdef RSTICK
-        // Allows Old 3DS users to disable the CPP, as it may cause interference when unplugged.
-        if (!new3dsFlag){
-            if (pressed & BUTTON_SELECT) {
-                return CONTROL_ACTION_CPP_DISABLE;
-            }
-        }
-        #endif
     }
     return CONTROL_ACTION_NONE;
 }

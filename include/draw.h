@@ -30,10 +30,12 @@
 #include "3ds/types.h"
 #include "3ds/gfx.h"
 
-#define FB_BOTTOM_VRAM_ADDR         ((void *)0x1F48F000) // cached
-#define FB_BOTTOM_VRAM_PA           0x1848F000
-#define FB_BOTTOM_SIZE              (320 * 240 * 3)
-#define FB_TOP_SIZE                 (400 * 240 * 3)
+#include <string.h>
+
+#define FB_BOTTOM_VRAM_ADDR ((void *)0x1F48F000) // cached
+#define FB_BOTTOM_VRAM_PA   0x1848F000
+#define FB_BOTTOM_SIZE      (320 * 240 * 3)
+#define FB_TOP_SIZE         (400 * 240 * 3)
 
 #define SCREEN_BOT_WIDTH  320
 #define SCREEN_BOT_HEIGHT 240
@@ -44,7 +46,7 @@
 #define SPACING_Y 11
 #define SPACING_X 6
 
-#define COLOR_TITLE RGB8(0x33, 0x33, 0xFF)
+#define COLOR_TITLE RGB8(0x46, 0xFF, 0x50)
 #define COLOR_WHITE RGB8(0xFF, 0xFF, 0xFF)
 #define COLOR_RED   RGB8(0xFF, 0x00, 0x00)
 #define COLOR_GREEN RGB8(0x00, 0xFF, 0x00)
@@ -65,6 +67,10 @@ void Draw_DrawOverlaidCharacter(u32 posX, u32 posY, u32 color, char character);
 void Draw_DrawCharacterTop(u32 posX, u32 posY, u32 color, char character);
 u32 Draw_DrawStringTop(u32 posX, u32 posY, u32 color, const char *string);
 u32 Draw_DrawFormattedStringTop(u32 posX, u32 posY, u32 color, const char *fmt, ...);
+#define Draw_DrawCenteredStringTop(posY, color, string) \
+    Draw_DrawStringTop(SCREEN_TOP_WIDTH / 2 - SPACING_X * (strlen(string) - 1) / 2, posY, color, string);
+#define Draw_DrawCenteredStringBottom(posY, color, string) \
+    Draw_DrawString(SCREEN_BOT_WIDTH / 2 - SPACING_X * (strlen(string) - 1) / 2, posY, color, string);
 
 void Draw_FillFramebuffer(u32 value);
 void Draw_ClearFramebuffer(void);

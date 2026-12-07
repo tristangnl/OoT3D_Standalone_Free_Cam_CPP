@@ -28,14 +28,14 @@ typedef union {
         uint32_t padding1 : 4;     // 20
         uint32_t touch : 1;        // 21
         uint32_t padding2 : 3;     // 24
-        uint32_t cstick_right : 1; // 25
-        uint32_t cstick_left : 1;  // 26
-        uint32_t cstick_up : 1;    // 27
-        uint32_t cstick_down : 1;  // 28
-        uint32_t c_right : 1;      // 29
-        uint32_t c_left : 1;       // 30
-        uint32_t c_up : 1;         // 31
-        uint32_t c_down : 1;       // 32
+        uint32_t expad_right : 1; // 25
+        uint32_t expad_left : 1;  // 26
+        uint32_t expad_up : 1;    // 27
+        uint32_t expad_down : 1;  // 28
+        uint32_t cpad_right : 1;      // 29
+        uint32_t cpad_left : 1;       // 30
+        uint32_t cpad_up : 1;         // 31
+        uint32_t cpad_down : 1;       // 32
     };
 } btn_t;
 
@@ -122,13 +122,21 @@ typedef struct {
 #define BUTTON_ZL (1 << 14)
 #define BUTTON_ZR (1 << 15)
 #define TOUCH (1 << 20)
-#define CSTICK_RIGHT (1 << 24)
-#define CSTICK_LEFT (1 << 25)
-#define CSTICK_UP (1 << 26)
-#define CSTICK_DOWN (1 << 27)
+#define EXPAD_RIGHT (1 << 24)
+#define EXPAD_LEFT (1 << 25)
+#define EXPAD_UP (1 << 26)
+#define EXPAD_DOWN (1 << 27)
 #define CPAD_RIGHT (1 << 28)
 #define CPAD_LEFT (1 << 29)
 #define CPAD_UP (1 << 30)
 #define CPAD_DOWN (1 << 31)
+
+#define PAD_RIGHT (BUTTON_RIGHT | CPAD_RIGHT)
+#define PAD_LEFT (BUTTON_LEFT | CPAD_LEFT)
+#define PAD_UP (BUTTON_UP | CPAD_UP)
+#define PAD_DOWN (BUTTON_DOWN | CPAD_DOWN)
+
+#define DPAD_ANY (BUTTON_UP | BUTTON_DOWN | BUTTON_LEFT | BUTTON_RIGHT)
+#define CPAD_ANY (CPAD_UP | CPAD_DOWN | CPAD_LEFT | CPAD_RIGHT)
 
 #endif // HID_H
