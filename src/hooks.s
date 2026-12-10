@@ -60,3 +60,10 @@ hook_CameraUpdate:
     bl Camera_FreeCamUpdate
     ldmia sp!,{r4-r11,pc}
 .endif
+
+.global hook_Sleep_Query_Callback
+hook_Sleep_Query_Callback:
+    push {r0-r12, lr}
+    bl Gfx_SleepQueryCallback
+    pop {r0-r12, lr}
+    ldmia sp!,{r4,pc}

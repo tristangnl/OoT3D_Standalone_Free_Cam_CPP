@@ -19,3 +19,8 @@ loader_patch:
 .global CameraUpdate_patch
 CameraUpdate_patch:
     bl hook_CameraUpdate
+
+.section .patch_Sleep_Query_Callback
+.global Sleep_Query_Callback_patch
+Sleep_Query_Callback_patch:
+    bl hook_Sleep_Query_Callback

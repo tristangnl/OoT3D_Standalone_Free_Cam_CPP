@@ -20,6 +20,10 @@ SECTIONS
 		*(.patch_after_GlobalContext_Update)
 	}
 
+	.patch_Sleep_Query_Callback 0x3FD6E0 : {
+		*(.patch_Sleep_Query_Callback)
+	}
+
 	. = 0x4C99A8;
 	. = ALIGN(4);
 	.loader : {

@@ -100,16 +100,23 @@ void before_GlobalContext_Update(GlobalContext* globalCtx) {
     Input_Update();
 
     //temp
-    if(rInputCtx.cur.sel){
+    if(rInputCtx.pressed.sel){
         menuOpen = true;
     }
 
-    //todo: handle sleep mode
-
     // Inject shortcuts before OoT3D samples the current input.
     InputRemap_Update(globalCtx);
+
+    if (isAsleep) {
+        isAsleep = false;
+    }
 }
 
 void after_GlobalContext_Update(GlobalContext* globalCtx) {
     displayHUD();
+}
+
+void Gfx_SleepQueryCallback(void) {
+    menuOpen = false;
+    isAsleep = true;
 }
