@@ -85,24 +85,32 @@ static void menuDraw(Menu* menu, u32 selected) {
     Draw_DrawString(10, 10, COLOR_TITLE, menu->title);
     for (u32 i = 0; i < MENU_MAX_SHOW && page * MENU_MAX_SHOW + i < menu->nbItems; i++) {
         u32 j = page * MENU_MAX_SHOW + i;
+        u32 colorItem = COLOR_WHITE;
+        if(menu->items[j].unselectable == 1){
+            colorItem = COLOR_GRAY;
+        }
         switch (menu->items[j].action_type)
         {
         case SPACE:
             continue;
         case CHECKBOX:
             const char* checkbox = (menu->items[j].toggle.on ? "[x] " : "[ ] ");
-            Draw_DrawFormattedString(30, 30 + i * SPACING_Y, COLOR_WHITE, "%s%s", checkbox, menu->items[j].title);
+            Draw_DrawFormattedString(30, 30 + i * SPACING_Y, colorItem, "%s%s", checkbox, menu->items[j].title);
             break;
         case RADIO:
             const char* radio = (menu->items[j].toggle.on ? "(x) " : "( ) ");
-            Draw_DrawFormattedString(30, 30 + i * SPACING_Y, COLOR_WHITE, "%s%s", radio, menu->items[j].title);
+            Draw_DrawFormattedString(30, 30 + i * SPACING_Y, colorItem, "%s%s", radio, menu->items[j].title);
             break;
         case INFO:
-            if (menu->items[j].info != NULL) Draw_DrawString(30, 30 + i * SPACING_Y, COLOR_GRAY,menu->items[j].info());
-            else if (menu->items[j].title != NULL) Draw_DrawString(30, 30 + i * SPACING_Y, COLOR_GRAY,menu->items[j].title);
+            if (menu->items[j].getDynamicInfo != NULL){
+                char* info = menu->items[j].getDynamicInfo(&colorItem);
+                if (info != NULL) Draw_DrawString(30, 30 + i * SPACING_Y, colorItem, info);
+            } else if (menu->items[j].title != NULL){
+                Draw_DrawString(30, 30 + i * SPACING_Y, colorItem,menu->items[j].title);
+            }
             break;
         default: //METHOD
-            Draw_DrawString(30, 30 + i * SPACING_Y, COLOR_WHITE, menu->items[j].title);
+            Draw_DrawString(30, 30 + i * SPACING_Y, colorItem, menu->items[j].title);
             break;
         }
         Draw_DrawCharacter(10, 30 + i * SPACING_Y, COLOR_TITLE, j == selected ? '>' : ' ');
@@ -200,14 +208,14 @@ void menuShow(Menu* rootMenu) {
             s32 pageEndIndex = MIN(pageStartIndex + MENU_MAX_SHOW, (s32)currentMenu->nbItems) - 1;
             if (pressed & BUTTON_L1) {
                 for (s32 i = pageStartIndex; i <= pageEndIndex; i++) {
-                    if (currentMenu->items[i].action_type != SPACE && currentMenu->items[i].action_type != INFO) {
+                    if (currentMenu->items[i].action_type != SPACE && currentMenu->items[i].action_type != INFO && currentMenu->items[i].unselectable != 1) {
                         selectedItem = i;
                         break;
                     }
                 }
             } else {
                 for (s32 i = pageEndIndex; i >= pageStartIndex; i--) {
-                    if (currentMenu->items[i].action_type != SPACE && currentMenu->items[i].action_type != INFO) {
+                    if (currentMenu->items[i].action_type != SPACE && currentMenu->items[i].action_type != INFO && currentMenu->items[i].unselectable != 1) {
                         selectedItem = i;
                         break;
                     }
@@ -220,7 +228,7 @@ void menuShow(Menu* rootMenu) {
                 for (u32 i = 0; i < currentMenu->nbItems; i++) {//to avoid infinite loop when only spaces
                     selectedItem = (selectedItem + currentMenu->nbItems + n) % currentMenu->nbItems;
 
-                    if (currentMenu->items[selectedItem].action_type != SPACE && currentMenu->items[selectedItem].action_type != INFO)
+                    if (currentMenu->items[selectedItem].action_type != SPACE && currentMenu->items[selectedItem].action_type != INFO && currentMenu->items[selectedItem].unselectable != 1)
                         break;
                 }
             } else {
@@ -243,7 +251,7 @@ void menuShow(Menu* rootMenu) {
 
                 for (s32 pass = 0; pass < 2; pass++, step = -step) {
                     s32 i = selectedItem;
-                    while (i >= currentPageStartIndex && i <= currentPageEndIndex && (currentMenu->items[i].action_type == SPACE || currentMenu->items[i].action_type == INFO))
+                    while (i >= currentPageStartIndex && i <= currentPageEndIndex && (currentMenu->items[i].action_type == SPACE || currentMenu->items[i].action_type == INFO || currentMenu->items[i].unselectable == 1))
                         i += step;
                     if (i >= currentPageStartIndex && i <= currentPageEndIndex) {
                         selectedItem = i;

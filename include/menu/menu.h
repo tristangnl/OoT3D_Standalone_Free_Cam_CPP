@@ -59,8 +59,9 @@ typedef struct MenuItem {
             u8 on;
             void (*method)(void);
         } toggle; // should I remove it? cela dépendra de l'utilité, si j'ai besoin de faire la différence entre radio et checbox. çapeut être utile.
-        char* (*info)(void);
+        char* (*getDynamicInfo)(u32* color);
     };
+    u8 unselectable;
 } MenuItem;
 
 typedef struct Menu {

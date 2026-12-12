@@ -3,12 +3,12 @@
 #include "menu/rs_zrzl.h"
 #include "common.h"
 #include "lib/printf.h"
-
+#include "draw.h"
 Menu Rs_zrzlMenu;
 
 static void ToggleCirclePadPro(void);
 static void ToggleAutoDetection(void);
-static char* GetCPPStatusInfos(void);
+static char* GetCPPStatusInfos(u32* color);
 static void CalibrateCPP(void);
 
 static void ToggleCStick(void);
@@ -35,9 +35,9 @@ void initializeRs_zrzlMenu(bool isNew3ds){
             .initialCursorPos             = 0,
             {
                 { "Use Circle Pad Pro", RADIO, .toggle = {0, ToggleCirclePadPro} },//do not save this in extdata should always be at 0 at startup(it actvates automatically at startup)
-                { "", INFO, .info = GetCPPStatusInfos },
+                { "", INFO, .getDynamicInfo = GetCPPStatusInfos },
                 { "Auto-detect CPP at startup", RADIO, .toggle = {0, ToggleAutoDetection} }, //save only this instead
-                //{ "Calibrate CPP", METHOD, .method = CalibrateCPP },
+                {},//{ "Calibrate CPP", METHOD, .method = CalibrateCPP },
             }
         };
         Rs_zrzlMenu = tmpMenu;
@@ -55,11 +55,16 @@ void ToggleCStick(void) {
     //reset camera here ?
 }
 
-char* GetCPPStatusInfos(void){
+char* GetCPPStatusInfos(u32* color){
     static char buffer[20];
     if(Rs_zrzlMenu.items[USE_CPP].toggle.on){
-        if (cppGetConnected()) snprintf(buffer, sizeof(buffer), "Connected   ");
-        else snprintf(buffer, sizeof(buffer), "Detecting...");
+        if (cppGetConnected()){
+            snprintf(buffer, sizeof(buffer), "Connected   ");
+            *color = COLOR_GREEN;
+        } else{
+            snprintf(buffer, sizeof(buffer), "Detecting...");
+            *color = COLOR_RED;
+        }
     }
     else buffer[0] = '\0';
     return buffer;
