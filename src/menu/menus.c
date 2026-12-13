@@ -35,13 +35,16 @@
 #include "common.h"
 
 #include "menu/rs_zrzl.h"
+#include "menu/dpad.h"
 
 Menu gz3DMenu = {
-    "OoT3D Enhancements",
-    .nbItems          = 1,
+    .title = "OoT3D Enhancements",
+    .nbItems          = 3,
     .initialCursorPos = 0,
     {
         { "Right Stick & ZR/ZL...", MENU, .menu = &Rs_zrzlMenu },
+        {},
+        { "D-pad...", MENU, .menu = &DpadMenu },
     },
 };
 

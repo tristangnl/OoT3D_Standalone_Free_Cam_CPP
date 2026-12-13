@@ -5,6 +5,7 @@
 #include "input.h"
 #include "draw.h"
 #include "cpp.h"
+#include "menu/dpad.h"
 #include "3ds/services/apt.h"
 
 #if defined(Version_TWN) || defined(Version_KOR)
@@ -250,13 +251,11 @@ u8 Camera_FreeCamEnabled(Camera* camera) {
         freeCamEnabled = 1;
     }
 
-    #ifdef DPAD
-    if (!(rInputCtx.cur.r && rInputCtx.cur.l)) {
+    if (!(rInputCtx.cur.r && rInputCtx.cur.l) && DpadMenu.items[DPAD_MODE].cycle.current == DPAD_FREE_CAMERA) {
         if (rInputCtx.cur.d_left || rInputCtx.cur.d_right || rInputCtx.cur.d_up || rInputCtx.cur.d_down) {
             freeCamEnabled = 1;
         }
     }
-    #endif
 
     #ifdef TOUCHSCREEN
     static int lastTouchX = 0;
@@ -314,14 +313,12 @@ void Camera_FreeCamUpdate(Vec3s* out, Camera* camera) {
         at = eye.pos = camera->playerPosRot.pos;
         at.y = eye.pos.y += ((gSaveContext.linkAge) ? 38 : 50) * ((camera->player->stateFlags1 & 0x00002000) ? 0.5 : 1);
         
-        #ifdef DPAD
-        if (!(rInputCtx.cur.r && rInputCtx.cur.l)) {
+        if (!(rInputCtx.cur.r && rInputCtx.cur.l) && DpadMenu.items[DPAD_MODE].cycle.current == DPAD_FREE_CAMERA) {
             if (rInputCtx.cur.d_left) yaw -= -150 * speed * (((controls & 1) ^ gSaveContext.masterQuestFlag) ? -1 : 1);
             if (rInputCtx.cur.d_right) yaw -= 150 * speed * (((controls & 1) ^ gSaveContext.masterQuestFlag) ? -1 : 1);
             if (rInputCtx.cur.d_up) pitch = Clamp(pitch + 100 * speed * ((controls & 2) ? -1 : 1));
             if (rInputCtx.cur.d_down) pitch = Clamp(pitch + (-100) * speed * ((controls & 2) ? -1 : 1));
         }
-        #endif
         #ifdef TOUCHSCREEN
         static float touchVelX = 0.0f;
         static float touchVelY = 0.0f;

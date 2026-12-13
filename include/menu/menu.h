@@ -45,7 +45,8 @@ typedef enum MenuItemAction {
     MENU = 2,
     INFO = 3,
     RADIO = 4,
-    CHECKBOX = 5
+    CHECKBOX = 5,
+    CYCLE = 6,
 } MenuItemAction;
 
 typedef struct MenuItem {
@@ -60,6 +61,12 @@ typedef struct MenuItem {
             void (*method)(void);
         } toggle; // should I remove it? cela dépendra de l'utilité, si j'ai besoin de faire la différence entre radio et checbox. çapeut être utile.
         char* (*getDynamicInfo)(u32* color);
+        struct {
+            const char** options;
+            u8 size;
+            u8 current;
+            void (*method)(u8 index);
+        } cycle;
     };
     u8 unselectable;
 } MenuItem;

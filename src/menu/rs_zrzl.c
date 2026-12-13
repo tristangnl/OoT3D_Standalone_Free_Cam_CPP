@@ -56,7 +56,7 @@ void ToggleCStick(void) {
 }
 
 char* GetCPPStatusInfos(u32* color){
-    static char buffer[20];
+    static char buffer[13];
     if(Rs_zrzlMenu.items[USE_CPP].toggle.on){
         if (cppGetConnected()){
             snprintf(buffer, sizeof(buffer), "Connected   ");
@@ -66,7 +66,10 @@ char* GetCPPStatusInfos(u32* color){
             *color = COLOR_RED;
         }
     }
-    else buffer[0] = '\0';
+    else{
+        memset(buffer, ' ', sizeof(buffer) - 1);
+        buffer[sizeof(buffer) - 1] = '\0';
+    }
     return buffer;
 }
 

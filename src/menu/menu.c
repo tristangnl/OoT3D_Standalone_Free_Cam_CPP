@@ -109,11 +109,26 @@ static void menuDraw(Menu* menu, u32 selected) {
                 Draw_DrawString(30, 30 + i * SPACING_Y, colorItem,menu->items[j].title);
             }
             break;
+        case CYCLE:
+            u8 maxLen = 0;
+            for (u8 i = 0; i < menu->items[j].cycle.size; i++) {
+                u8 len = strlen(menu->items[j].cycle.options[i]);
+                if (len > maxLen) maxLen = len;
+            }
+            const char* option = menu->items[j].cycle.options[menu->items[j].cycle.current];
+            u32 padding = maxLen- strlen(option);
+
+            if(j == selected){
+                Draw_DrawFormattedString(30, 30 + i * SPACING_Y, colorItem,"%s: \x11 %*s%s%*s \x10",menu->items[j].title, padding/2, "", option, padding - padding/2, "");
+            }
+            else Draw_DrawFormattedString(30, 30 + i * SPACING_Y, colorItem,"%s: %s%*s%*s    ",menu->items[j].title, option, padding/2, "", padding - padding/2, "");
+            break;
+        // green <> ?
         default: //METHOD
             Draw_DrawString(30, 30 + i * SPACING_Y, colorItem, menu->items[j].title);
             break;
         }
-        Draw_DrawCharacter(10, 30 + i * SPACING_Y, COLOR_TITLE, j == selected ? '>' : ' ');
+        Draw_DrawCharacter(10, 30 + i * SPACING_Y, COLOR_TITLE, j == selected ? '\x10' : ' ');
     }
 
     Draw_DrawFormattedString(10, SCREEN_BOT_HEIGHT - 20, COLOR_TITLE, "%s", new3dsFlag ? "new 3DS" : "old 3DS");
@@ -159,7 +174,11 @@ void menuShow(Menu* rootMenu) {
                     previousSelectedItems[nbPreviousMenus] = selectedItem;
                     previousMenus[nbPreviousMenus++]       = currentMenu;
                     currentMenu                            = currentMenu->items[selectedItem].menu;
-                    selectedItem                           = currentMenu->initialCursorPos;
+                    selectedItem                           = currentMenu->initialCursorPos;        
+                    Draw_Lock();
+                    Draw_ClearFramebuffer();
+                    Draw_FlushFramebuffer();
+                    Draw_Unlock();
                     // if (SETTING_ENABLED(SETTINGS_RESET_CURSOR)) {
                     //     selectedItem = 0;
                     // }
@@ -174,14 +193,15 @@ void menuShow(Menu* rootMenu) {
                         currentMenu->items[selectedItem].toggle.method(); // the method will handle swapping on/off
                     }
                     break;
+                case CYCLE:
+                    currentMenu->items[selectedItem].cycle.current = (currentMenu->items[selectedItem].cycle.current + 1) % currentMenu->items[selectedItem].cycle.size;
+                    if (currentMenu->items[selectedItem].cycle.method != NULL) {
+                        currentMenu->items[selectedItem].cycle.method(currentMenu->items[selectedItem].cycle.current);
+                    }
+                    break;
                 default:
                     break;
             }
-
-            Draw_Lock();
-            Draw_ClearFramebuffer();
-            Draw_FlushFramebuffer();
-            Draw_Unlock();
         } else if (pressed & BUTTON_B) {
             while (nbPreviousMenus == 0 && (rInputCtx.cur.val & BUTTON_B)) { // Wait for B to be released to prevent the input from being interpreted in-game
                 Input_Update();
@@ -233,29 +253,39 @@ void menuShow(Menu* rootMenu) {
                 }
             } else {
                 bool right = (pressed & PAD_RIGHT) != 0;
-                u32 lastPageStartIndex = (currentMenu->nbItems - 1) / MENU_MAX_SHOW * MENU_MAX_SHOW;
-
-                if (right) {
-                    if (selectedItem + MENU_MAX_SHOW < currentMenu->nbItems) selectedItem += MENU_MAX_SHOW;
-                    else if (selectedItem >= lastPageStartIndex) selectedItem %= MENU_MAX_SHOW;
-                    else selectedItem = currentMenu->nbItems - 1;
-                } else {
-                    if (selectedItem >= MENU_MAX_SHOW) selectedItem -= MENU_MAX_SHOW;
-                    else if (lastPageStartIndex + selectedItem < currentMenu->nbItems) selectedItem += lastPageStartIndex;
-                    else selectedItem = lastPageStartIndex;
+                if(currentMenu->items[selectedItem].action_type == CYCLE){
+                    s32 direction = right ? 1 : -1;
+                    currentMenu->items[selectedItem].cycle.current = (currentMenu->items[selectedItem].cycle.current + currentMenu->items[selectedItem].cycle.size + direction) % currentMenu->items[selectedItem].cycle.size;
+                    
+                    if (currentMenu->items[selectedItem].cycle.method != NULL) {
+                        currentMenu->items[selectedItem].cycle.method(currentMenu->items[selectedItem].cycle.current);
+                    }
                 }
-                //avoid Space and Info items when changing page
-                s32 currentPageStartIndex = selectedItem / MENU_MAX_SHOW * MENU_MAX_SHOW;
-                s32 currentPageEndIndex = MIN(currentPageStartIndex + MENU_MAX_SHOW, (s32)currentMenu->nbItems) -1;
-                s32 step = right ? 1 : -1;
+                else{
+                    u32 lastPageStartIndex = (currentMenu->nbItems - 1) / MENU_MAX_SHOW * MENU_MAX_SHOW;
 
-                for (s32 pass = 0; pass < 2; pass++, step = -step) {
-                    s32 i = selectedItem;
-                    while (i >= currentPageStartIndex && i <= currentPageEndIndex && (currentMenu->items[i].action_type == SPACE || currentMenu->items[i].action_type == INFO || currentMenu->items[i].unselectable == 1))
-                        i += step;
-                    if (i >= currentPageStartIndex && i <= currentPageEndIndex) {
-                        selectedItem = i;
-                        break;
+                    if (right) {
+                        if (selectedItem + MENU_MAX_SHOW < currentMenu->nbItems) selectedItem += MENU_MAX_SHOW;
+                        else if (selectedItem >= lastPageStartIndex) selectedItem %= MENU_MAX_SHOW;
+                        else selectedItem = currentMenu->nbItems - 1;
+                    } else {
+                        if (selectedItem >= MENU_MAX_SHOW) selectedItem -= MENU_MAX_SHOW;
+                        else if (lastPageStartIndex + selectedItem < currentMenu->nbItems) selectedItem += lastPageStartIndex;
+                        else selectedItem = lastPageStartIndex;
+                    }
+                    //avoid Space and Info items when changing page
+                    s32 currentPageStartIndex = selectedItem / MENU_MAX_SHOW * MENU_MAX_SHOW;
+                    s32 currentPageEndIndex = MIN(currentPageStartIndex + MENU_MAX_SHOW, (s32)currentMenu->nbItems) -1;
+                    s32 step = right ? 1 : -1;
+
+                    for (s32 pass = 0; pass < 2; pass++, step = -step) {
+                        s32 i = selectedItem;
+                        while (i >= currentPageStartIndex && i <= currentPageEndIndex && (currentMenu->items[i].action_type == SPACE || currentMenu->items[i].action_type == INFO || currentMenu->items[i].unselectable == 1))
+                            i += step;
+                        if (i >= currentPageStartIndex && i <= currentPageEndIndex) {
+                            selectedItem = i;
+                            break;
+                        }
                     }
                 }
             }
