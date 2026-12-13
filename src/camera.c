@@ -251,10 +251,8 @@ u8 Camera_FreeCamEnabled(Camera* camera) {
         freeCamEnabled = 1;
     }
 
-    if (!(rInputCtx.cur.r && rInputCtx.cur.l) && DpadMenu.items[DPAD_MODE].cycle.current == DPAD_FREE_CAMERA) {
-        if (rInputCtx.cur.d_left || rInputCtx.cur.d_right || rInputCtx.cur.d_up || rInputCtx.cur.d_down) {
-            freeCamEnabled = 1;
-        }
+    if (DpadMenu.items[DPAD_MODE].cycle.current == DPAD_MODE_FREE_CAMERA && (rInputCtx.cur.d_left || rInputCtx.cur.d_right || rInputCtx.cur.d_up || rInputCtx.cur.d_down)){
+        freeCamEnabled = 1;
     }
 
     #ifdef TOUCHSCREEN
@@ -313,11 +311,13 @@ void Camera_FreeCamUpdate(Vec3s* out, Camera* camera) {
         at = eye.pos = camera->playerPosRot.pos;
         at.y = eye.pos.y += ((gSaveContext.linkAge) ? 38 : 50) * ((camera->player->stateFlags1 & 0x00002000) ? 0.5 : 1);
         
-        if (!(rInputCtx.cur.r && rInputCtx.cur.l) && DpadMenu.items[DPAD_MODE].cycle.current == DPAD_FREE_CAMERA) {
-            if (rInputCtx.cur.d_left) yaw -= -150 * speed * (((controls & 1) ^ gSaveContext.masterQuestFlag) ? -1 : 1);
-            if (rInputCtx.cur.d_right) yaw -= 150 * speed * (((controls & 1) ^ gSaveContext.masterQuestFlag) ? -1 : 1);
-            if (rInputCtx.cur.d_up) pitch = Clamp(pitch + 100 * speed * ((controls & 2) ? -1 : 1));
-            if (rInputCtx.cur.d_down) pitch = Clamp(pitch + (-100) * speed * ((controls & 2) ? -1 : 1));
+        if (!(rInputCtx.cur.r && rInputCtx.cur.l) && DpadMenu.items[DPAD_MODE].cycle.current == DPAD_MODE_FREE_CAMERA) {
+            u16 sX = DpadMenu.items[DPAD_SENSITIVITY_X].gauge.current > 0 ? DpadMenu.items[DPAD_SENSITIVITY_X].gauge.current + 1 : DpadMenu.items[DPAD_SENSITIVITY_X].gauge.current;
+            u16 sY = DpadMenu.items[DPAD_SENSITIVITY_Y].gauge.current > 0 ? DpadMenu.items[DPAD_SENSITIVITY_Y].gauge.current + 1 : DpadMenu.items[DPAD_SENSITIVITY_Y].gauge.current;
+            if (rInputCtx.cur.d_left) yaw -= -157 * sX * (((DpadMenu.items[DPAD_INVERT_AXIS].cycle.current & 1) ^ gSaveContext.masterQuestFlag) ? -1 : 1);
+            if (rInputCtx.cur.d_right) yaw -= 157 * sX * (((DpadMenu.items[DPAD_INVERT_AXIS].cycle.current & 1) ^ gSaveContext.masterQuestFlag) ? -1 : 1);
+            if (rInputCtx.cur.d_up) pitch = Clamp(pitch + 157 * sY * ((DpadMenu.items[DPAD_INVERT_AXIS].cycle.current & 2) ? -1 : 1));
+            if (rInputCtx.cur.d_down) pitch = Clamp(pitch + (-157) * sY * ((DpadMenu.items[DPAD_INVERT_AXIS].cycle.current & 2) ? -1 : 1));
         }
         #ifdef TOUCHSCREEN
         static float touchVelX = 0.0f;

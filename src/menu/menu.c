@@ -80,6 +80,45 @@ bool onMenuLoop(void) {
     return menuOpen;
 };
 
+static void menuDrawSetPixel(u32 x, u32 y, u32 color)
+{
+    if (x >= SCREEN_BOT_WIDTH || y >= SCREEN_BOT_HEIGHT)
+        return;
+
+    volatile u8 *fb0 = (u8*)Z3D_BOTTOM_SCREEN_1;
+    volatile u8 *fb1 = (u8*)Z3D_BOTTOM_SCREEN_2;
+
+    u32 pos = x * SCREEN_BOT_HEIGHT + (SCREEN_BOT_HEIGHT - y - 1);
+
+    for (u8 i = 0; i < 2; i++)
+    {
+        volatile u8 *fb = i == 0 ? fb0 : fb1;
+
+        fb[pos * 3]     = color & 0xFF;
+        fb[pos * 3 + 1] = (color >> 8) & 0xFF;
+        fb[pos * 3 + 2] = (color >> 16) & 0xFF;
+    }
+}
+
+static void menuDrawGauge(u32 posX, u32 posY,u32 color, u16 current, u16 max, u8 stepSize, u8 cursorHeight){
+    if (max == 0) return;
+    if (current > max) current = max;
+    cursorHeight = (cursorHeight < 3) ? 3 : ((cursorHeight > 10) ? 10 : cursorHeight);
+    u32 end = posX + max * stepSize;
+    u32 centerY = posY + 4;
+    u32 cursor = posX + current * stepSize;
+    u32 startY = centerY - (cursorHeight - 1) / 2;
+
+    for (u32 px = posX; px <= end; px++) {
+        for (u32 py = posY; py < posY + 10; py++) {
+            bool isCursor = (px == cursor && py >= startY && py < startY + cursorHeight);
+            bool isLine = (py == centerY);
+
+            menuDrawSetPixel(px, py, (isCursor || isLine) ? color : COLOR_BLACK);
+        }
+    }
+}
+
 static void menuDraw(Menu* menu, u32 selected) {
     u32 page = selected / MENU_MAX_SHOW;
     Draw_DrawString(10, 10, COLOR_TITLE, menu->title);
@@ -118,12 +157,16 @@ static void menuDraw(Menu* menu, u32 selected) {
             const char* option = menu->items[j].cycle.options[menu->items[j].cycle.current];
             u32 padding = maxLen- strlen(option);
 
-            if(j == selected){
-                Draw_DrawFormattedString(30, 30 + i * SPACING_Y, colorItem,"%s: \x11 %*s%s%*s \x10",menu->items[j].title, padding/2, "", option, padding - padding/2, "");
-            }
+            if(j == selected) Draw_DrawFormattedString(30, 30 + i * SPACING_Y, colorItem,"%s: \x11 %*s%s%*s \x10",menu->items[j].title, padding/2, "", option, padding - padding/2, "");
             else Draw_DrawFormattedString(30, 30 + i * SPACING_Y, colorItem,"%s: %s%*s%*s    ",menu->items[j].title, option, padding/2, "", padding - padding/2, "");
             break;
         // green <> ?
+        case GAUGE: {
+            Draw_DrawFormattedString(30, 30 + i * SPACING_Y,colorItem,"%s:",menu->items[j].title);
+            if(j == selected) menuDrawGauge(30 + strlen(menu->items[j].title)*6 + 12, 30 + i * SPACING_Y, colorItem, menu->items[j].gauge.current, menu->items[j].gauge.max, 4, 9);
+            else menuDrawGauge(30 + strlen(menu->items[j].title)*6 + 12, 30 + i * SPACING_Y, colorItem, menu->items[j].gauge.current, menu->items[j].gauge.max, 4, 5);
+            break;
+        }
         default: //METHOD
             Draw_DrawString(30, 30 + i * SPACING_Y, colorItem, menu->items[j].title);
             break;
@@ -196,7 +239,7 @@ void menuShow(Menu* rootMenu) {
                 case CYCLE:
                     currentMenu->items[selectedItem].cycle.current = (currentMenu->items[selectedItem].cycle.current + 1) % currentMenu->items[selectedItem].cycle.size;
                     if (currentMenu->items[selectedItem].cycle.method != NULL) {
-                        currentMenu->items[selectedItem].cycle.method(currentMenu->items[selectedItem].cycle.current);
+                        currentMenu->items[selectedItem].cycle.method();
                     }
                     break;
                 default:
@@ -258,7 +301,14 @@ void menuShow(Menu* rootMenu) {
                     currentMenu->items[selectedItem].cycle.current = (currentMenu->items[selectedItem].cycle.current + currentMenu->items[selectedItem].cycle.size + direction) % currentMenu->items[selectedItem].cycle.size;
                     
                     if (currentMenu->items[selectedItem].cycle.method != NULL) {
-                        currentMenu->items[selectedItem].cycle.method(currentMenu->items[selectedItem].cycle.current);
+                        currentMenu->items[selectedItem].cycle.method();
+                    }
+                }
+                else if(currentMenu->items[selectedItem].action_type == GAUGE){
+                    s32 direction = right ? 1 : -1;
+                    if ((right && currentMenu->items[selectedItem].gauge.current < currentMenu->items[selectedItem].gauge.max) || (!right && currentMenu->items[selectedItem].gauge.current > 0)) 
+                    {
+                        currentMenu->items[selectedItem].gauge.current += direction;
                     }
                 }
                 else{

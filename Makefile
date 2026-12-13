@@ -105,20 +105,10 @@ ifneq ($(citra), 0)
 	CFLAGS += -g -DCITRA
 endif
 
-#---------------------------------------------------------------------------------
-# Input remapping definition: RSTICK is enabled by default with no flags,
-# otherwise multiple input options can be combined if needed
-#---------------------------------------------------------------------------------
-
 touchscreen ?= 0
-dpad ?= 0
 
 ifneq ($(touchscreen), 0)
 	CFLAGS += -DTOUCHSCREEN
-endif
-
-ifneq ($(dpad), 0)
-	CFLAGS += -DDPAD
 endif
 
 #---------------------------------------------------------------------------------

@@ -13,16 +13,8 @@ build() {
 
 createPatches() {
     REGION=$1
-
-    # 3DS
-    build "dpad=1" "./Patch Files/$REGION/3DS/dpad/code.ips"
-    build "touchscreen=1" "./Patch Files/$REGION/3DS/touchscreen/code.ips"
-    build "dpad=1 touchscreen=1" "./Patch Files/$REGION/3DS/dpad_touchscreen/code.ips"
-
-    # Citra
-    build "dpad=1 citra=1" "./Patch Files/$REGION/Citra/dpad/code.ips"
-    build "touchscreen=1 citra=1" "./Patch Files/$REGION/Citra/touchscreen/code.ips"
-    build "dpad=1 touchscreen=1 citra=1" "./Patch Files/$REGION/Citra/dpad_touchscreen/code.ips"
+    build "touchscreen=1" "./Patch Files/$REGION/3DS/code.ips"
+    build "touchscreen=1 citra=1" "./Patch Files/$REGION/Citra/code.ips"
 }
 
 if [ -n "$1" ]; then

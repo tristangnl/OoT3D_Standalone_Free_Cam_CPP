@@ -47,6 +47,7 @@ typedef enum MenuItemAction {
     RADIO = 4,
     CHECKBOX = 5,
     CYCLE = 6,
+    GAUGE = 7,
 } MenuItemAction;
 
 typedef struct MenuItem {
@@ -65,8 +66,12 @@ typedef struct MenuItem {
             const char** options;
             u8 size;
             u8 current;
-            void (*method)(u8 index);
+            void (*method)(void);
         } cycle;
+        struct {
+            u16 max;
+            u16 current;
+        } gauge;
     };
     u8 unselectable;
 } MenuItem;
